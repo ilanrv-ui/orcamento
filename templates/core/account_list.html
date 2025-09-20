@@ -1,0 +1,44 @@
+﻿{% extends "base.html" %}
+{% block title %}Contas{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-semibold">Contas contabeis</h1>
+    <a href="{% url 'core:account_create' %}" class="bg-slate-900 text-white px-4 py-2 rounded">Nova conta</a>
+</div>
+<form method="get" class="mb-4">
+    <div class="flex gap-2">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Buscar por codigo ou nome" class="flex-1 border rounded px-3 py-2">
+        <button class="bg-slate-700 text-white px-4 py-2 rounded">Buscar</button>
+    </div>
+</form>
+<div class="bg-white shadow rounded">
+    <table class="w-full text-sm">
+        <thead class="text-left text-slate-500">
+            <tr>
+                <th class="px-4 py-2">Codigo</th>
+                <th class="px-4 py-2">Nome</th>
+                <th class="px-4 py-2">Classe</th>
+                <th class="px-4 py-2">Ativo</th>
+                <th class="px-4 py-2 text-right">Acoes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in object_list %}
+            <tr class="border-t">
+                <td class="px-4 py-2">{{ item.code }}</td>
+                <td class="px-4 py-2">{{ item.name }}</td>
+                <td class="px-4 py-2">{{ item.get_classification_display }}</td>
+                <td class="px-4 py-2">{{ item.active|yesno:'Sim,Nao' }}</td>
+                <td class="px-4 py-2 text-right">
+                    <a href="{% url 'core:account_update' item.pk %}" class="text-slate-700 underline">Editar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-4 py-4 text-center text-slate-500">Nenhuma conta cadastrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

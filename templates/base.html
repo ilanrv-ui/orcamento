@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}GMO{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Migracao futura: substituir CDN por build proprio usando Tailwind CLI (npm tailwindcss build) -->
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-slate-100 min-h-screen">
+    <nav class="bg-slate-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="{% url 'core:dashboard' %}" class="font-semibold text-lg">GMO</a>
+            <div class="flex items-center gap-4 text-sm">
+                <a href="{% url 'core:dashboard' %}" class="hover:text-teal-300">Dashboard</a>
+                {% if is_admin_role %}
+                    <a href="{% url 'core:costcenter_list' %}" class="hover:text-teal-300">Centros de Custo</a>
+                    <a href="{% url 'core:account_list' %}" class="hover:text-teal-300">Contas</a>
+                {% endif %}
+                {% if is_gestor_role %}
+                    <a href="{% url 'core:expense_import' %}" class="hover:text-teal-300">Importar</a>
+                    <a href="{% url 'budget:version_list' %}" class="hover:text-teal-300">Orcamentos</a>
+                {% endif %}
+                <a href="{% url 'reports:budget_vs_actual' %}" class="hover:text-teal-300">Relatorios</a>
+                {% if is_admin_role %}
+                <div class="relative group inline-block">
+                    <button type="button" class="inline-flex items-center gap-1 hover:text-teal-300 focus:outline-none">
+                        Configurar
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 10 6" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                    <div class="absolute top-full right-0 z-10 hidden w-40 rounded-md bg-white py-1 text-slate-800 shadow-lg group-hover:block group-focus-within:block">
+                        <a href="{% url 'admin:index' %}" class="block px-4 py-2 text-sm hover:bg-slate-100">Admin</a>
+                        <a href="{% url 'core:user_list' %}" class="block px-4 py-2 text-sm hover:bg-slate-100">Configuracoes</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="text-sm">
+                {% if user.is_authenticated %}
+                    <span class="mr-2">{{ user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="hover:text-red-300">Sair</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Entrar</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-6xl mx-auto px-4 py-6">
+        {% if messages %}
+            <div class="space-y-2 mb-6">
+                {% for message in messages %}
+                    <div class="p-3 rounded text-white {% if message.tags == 'error' %}bg-red-500{% elif message.tags == 'warning' %}bg-amber-500{% elif message.tags == 'success' %}bg-emerald-500{% else %}bg-slate-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

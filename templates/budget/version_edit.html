@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+{% block title %}Editar Orcamento{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Editar {{ version.name }} ({{ version.year }})</h1>
+<form method="post" class="bg-white shadow rounded p-6">
+    {% csrf_token %}
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm text-slate-600" for="id_cost_center">Centro de custo</label>
+            {{ form.cost_center.errors }}
+            {{ form.cost_center }}
+        </div>
+        <div>
+            <label class="block text-sm text-slate-600" for="id_account">Conta contabil</label>
+            {{ form.account.errors }}
+            {{ form.account }}
+        </div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4">
+        {% for field in form %}
+            {% if field.name.startswith('amount_') %}
+            <div>
+                <label class="block text-sm text-slate-600" for="id_{{ field.name }}">{{ field.label }}</label>
+                {{ field.errors }}
+                <input type="number" step="0.01" name="{{ field.name }}" id="id_{{ field.name }}" value="{{ field.value }}" class="mt-1 w-full border rounded px-3 py-2">
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <p class="text-sm text-slate-500 mt-4">Deixe em branco ou zero para remover a linha do mes correspondente.</p>
+    <div class="mt-6 flex gap-2">
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded">Salvar</button>
+        <a href="{% url 'budget:version_detail' version.pk %}" class="px-4 py-2 border rounded">Voltar</a>
+    </div>
+</form>
+{% endblock %}

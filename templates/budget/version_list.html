@@ -1,0 +1,45 @@
+﻿{% extends "base.html" %}
+{% block title %}Orcamentos{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-semibold">Versoes de Orcamento</h1>
+    {% if user.is_staff %}
+    <a href="{% url 'budget:version_create' %}" class="bg-slate-900 text-white px-4 py-2 rounded">Nova versao</a>
+    {% endif %}
+</div>
+<div class="bg-white shadow rounded">
+    <table class="w-full text-sm">
+        <thead class="text-left text-slate-500">
+            <tr>
+                <th class="px-4 py-2">Nome</th>
+                <th class="px-4 py-2">Ano</th>
+                <th class="px-4 py-2">Ativo</th>
+                <th class="px-4 py-2">Criado por</th>
+                <th class="px-4 py-2">Acoes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for version in object_list %}
+            <tr class="border-t">
+                <td class="px-4 py-2">{{ version.name }}</td>
+                <td class="px-4 py-2">{{ version.year }}</td>
+                <td class="px-4 py-2">{{ version.is_active|yesno:'Sim,Nao' }}</td>
+                <td class="px-4 py-2">{{ version.created_by }}</td>
+                <td class="px-4 py-2 space-x-2">
+                    <a href="{% url 'budget:version_detail' version.pk %}" class="text-slate-700 underline">Detalhes</a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'budget:version_edit' version.pk %}" class="text-slate-700 underline">Editar linhas</a>
+                    <a href="{% url 'budget:version_import' version.pk %}" class="text-slate-700 underline">Importar CSV</a>
+                    {% endif %}
+                    <a href="{% url 'budget:version_export' version.pk %}" class="text-slate-700 underline">Exportar CSV</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-4 py-4 text-center text-slate-500">Nenhuma versao cadastrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

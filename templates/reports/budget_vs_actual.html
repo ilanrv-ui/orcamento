@@ -1,0 +1,119 @@
+﻿{% extends "base.html" %}
+{% block title %}Orcado vs Realizado{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Orcado vs Realizado</h1>
+<div class="bg-white shadow rounded p-6 mb-6">
+    <form method="get" class="grid md:grid-cols-4 gap-4">
+        <div>
+            <label class="block text-sm text-slate-600">Versao</label>
+            {{ form.version }}
+        </div>
+        <div>
+            <label class="block text-sm text-slate-600">Ano</label>
+            {{ form.year }}
+        </div>
+        <div>
+            <label class="block text-sm text-slate-600">Centro de custo</label>
+            {{ form.cost_center }}
+        </div>
+        <div>
+            <label class="block text-sm text-slate-600">Conta</label>
+            {{ form.account }}
+        </div>
+        <div class="md:col-span-4">
+            <button class="bg-slate-900 text-white px-4 py-2 rounded">Filtrar</button>
+        </div>
+    </form>
+</div>
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Total Orcado</p>
+        <p class="text-3xl font-bold">R$ {{ totals.budget|floatformat:2 }}</p>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Total Realizado</p>
+        <p class="text-3xl font-bold">R$ {{ totals.actual|floatformat:2 }}</p>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Variacao absoluta</p>
+        <p class="text-3xl font-bold">R$ {{ totals.variance|floatformat:2 }}</p>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Variacao %</p>
+        <p class="text-3xl font-bold">{% if totals.variance_percent is not None %}{{ totals.variance_percent|floatformat:2 }}%{% else %}--{% endif %}</p>
+    </div>
+</div>
+<div class="bg-white shadow rounded overflow-x-auto mb-6">
+    <table class="w-full text-sm">
+        <thead class="text-left text-slate-500">
+            <tr>
+                <th class="px-4 py-2">Mes</th>
+                <th class="px-4 py-2">Orcado</th>
+                <th class="px-4 py-2">Realizado</th>
+                <th class="px-4 py-2">Variacao</th>
+                <th class="px-4 py-2">Variacao %</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr class="border-t">
+                <td class="px-4 py-2">{{ row.month }}</td>
+                <td class="px-4 py-2">R$ {{ row.budget|floatformat:2 }}</td>
+                <td class="px-4 py-2">R$ {{ row.actual|floatformat:2 }}</td>
+                <td class="px-4 py-2">R$ {{ row.variance|floatformat:2 }}</td>
+                <td class="px-4 py-2">{% if row.variance_percent is not None %}{{ row.variance_percent|floatformat:2 }}%{% else %}--{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="bg-white shadow rounded p-4">
+    <canvas id="budgetActualChart" height="120"></canvas>
+</div>
+{{ chart_budget|json_script:"chart-budget" }}
+{{ chart_actual|json_script:"chart-actual" }}
+{{ chart_labels|json_script:"chart-labels" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const budgetData = JSON.parse(document.getElementById('chart-budget').textContent);
+    const actualData = JSON.parse(document.getElementById('chart-actual').textContent);
+    const labelsData = JSON.parse(document.getElementById('chart-labels').textContent);
+    const ctx = document.getElementById('budgetActualChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labelsData,
+            datasets: [
+                {
+                    label: 'Orcado',
+                    data: budgetData,
+                    borderColor: '#0f172a',
+                    backgroundColor: 'rgba(15, 23, 42, 0.2)',
+                    tension: 0.3,
+                },
+                {
+                    label: 'Realizado',
+                    data: actualData,
+                    borderColor: '#0f766e',
+                    backgroundColor: 'rgba(15, 118, 110, 0.2)',
+                    tension: 0.3,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: 'Comparativo {{ selected_year }}'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,104 @@
+﻿{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="flex flex-col md:flex-row gap-6">
+    <div class="md:w-1/3 bg-white shadow rounded p-4">
+        <h2 class="text-lg font-semibold mb-1">Criar usuario</h2>
+        <p class="text-xs text-slate-500 mb-4">O email ? obrigat?rio e recebe a senha provis?ria <code>{{ form.generated_password }}</code>.</p>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div>
+                <label class="block text-sm text-slate-600" for="id_username">Usuario</label>
+                {{ form.username.errors }}
+                <input type="text" name="username" value="{{ form.username.value|default_if_none:'' }}" id="id_username" class="mt-1 w-full border rounded px-3 py-2" required>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-600" for="id_first_name">Nome</label>
+                {{ form.first_name.errors }}
+                <input type="text" name="first_name" value="{{ form.first_name.value|default_if_none:'' }}" id="id_first_name" class="mt-1 w-full border rounded px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm text-slate-600" for="id_last_name">Sobrenome</label>
+                {{ form.last_name.errors }}
+                <input type="text" name="last_name" value="{{ form.last_name.value|default_if_none:'' }}" id="id_last_name" class="mt-1 w-full border rounded px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm text-slate-600" for="id_email">Email</label>
+                {{ form.email.errors }}
+                <input type="email" name="email" value="{{ form.email.value|default_if_none:'' }}" id="id_email" class="mt-1 w-full border rounded px-3 py-2" required>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-600" for="id_role">Papel</label>
+                {{ form.role.errors }}
+                <select name="role" id="id_role" class="mt-1 w-full border rounded px-3 py-2">
+                    {% for value, label in form.role.field.choices %}
+                    <option value="{{ value }}" {% if form.role.value == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded hover:bg-slate-700">Salvar</button>
+        </form>
+    </div>
+    <div class="md:flex-1 bg-white shadow rounded">
+        <div class="p-4 border-b flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Usuarios cadastrados</h2>
+            <span class="text-sm text-slate-500">Ativo / Papel</span>
+        </div>
+        <div class="p-4 overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="text-left text-slate-500">
+                    <tr>
+                        <th class="pb-2">Usuario</th>
+                        <th class="pb-2">Nome</th>
+                        <th class="pb-2">Email</th>
+                        <th class="pb-2">Status</th>
+                        <th class="pb-2">Papel</th>
+                        <th class="pb-2"></th>
+                        <th class="pb-2"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in users %}
+                    <tr class="border-t">
+                        <td class="py-2">{{ item.username }}</td>
+                        <td class="py-2">{{ item.get_full_name }}</td>
+                        <td class="py-2">{{ item.email }}</td>
+                        <td class="py-2">
+                            <form method="post" action="{% url 'core:user_toggle' item.pk %}">
+                                {% csrf_token %}
+                                <button class="px-2 py-1 rounded {% if item.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-700{% endif %}">{{ item.is_active|yesno:'Ativo,Inativo' }}</button>
+                            </form>
+                        </td>
+                        <td class="py-2">
+                            <form method="post" action="{% url 'core:user_role' item.pk %}" class="flex items-center gap-2">
+                                {% csrf_token %}
+                                <select name="role" class="border rounded px-2 py-1 text-sm">
+                                    <option value="admin" {% if item.is_staff %}selected{% endif %}>Admin</option>
+                                    <option value="gestor" {% with groups=item.groups.all %}{% for g in groups %}{% if g.name == "gestor_orcamento" %}selected{% endif %}{% endfor %}{% endwith %}>Gestor Orcamento</option>
+                                    <option value="operacional" {% with groups=item.groups.all %}{% for g in groups %}{% if g.name == "operacional" %}selected{% endif %}{% endfor %}{% endwith %}>Operacional</option>
+                                    <option value="operator" {% if not item.is_staff %}{% with groups=item.groups.all %}{% for g in groups %}{% if g.name == "Operator" %}selected{% endif %}{% endfor %}{% endwith %}{% endif %}>Operador</option>
+                                </select>
+                                <button class="bg-slate-800 text-white px-2 py-1 rounded">Atualizar</button>
+                            </form>
+                        </td>
+                        <td class="py-2 text-right text-xs text-slate-400">Registrado: {{ item.date_joined|date:"d/m/Y" }}</td>
+                        <td class="py-2 text-right">
+                            <form method="post" action="{% url 'core:user_delete' item.pk %}" onsubmit="return confirm('Confirma remover o usuario {{ item.username }}?');" class="inline">
+                                {% csrf_token %}
+                                <button class="px-2 py-1 rounded bg-red-600 text-white text-xs hover:bg-red-700">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-4 text-center text-slate-500">Nenhum usuario cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

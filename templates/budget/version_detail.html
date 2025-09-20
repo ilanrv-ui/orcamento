@@ -1,0 +1,43 @@
+﻿{% extends "base.html" %}
+{% block title %}Detalhes Orcamento{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <div>
+        <h1 class="text-2xl font-semibold">{{ version.name }} ({{ version.year }})</h1>
+        <p class="text-sm text-slate-500">Total de linhas: {{ lines|length }}</p>
+    </div>
+    <div class="space-x-2">
+        <a href="{% url 'budget:version_export' version.pk %}" class="bg-slate-700 text-white px-3 py-2 rounded">Exportar CSV</a>
+        {% if user.is_staff %}
+        <a href="{% url 'budget:version_edit' version.pk %}" class="bg-slate-900 text-white px-3 py-2 rounded">Editar linhas</a>
+        <a href="{% url 'budget:version_import' version.pk %}" class="bg-slate-600 text-white px-3 py-2 rounded">Importar</a>
+        {% endif %}
+    </div>
+</div>
+<div class="bg-white shadow rounded overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="text-left text-slate-500">
+            <tr>
+                <th class="px-4 py-2">Centro</th>
+                <th class="px-4 py-2">Conta</th>
+                <th class="px-4 py-2">Mes</th>
+                <th class="px-4 py-2">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+            <tr class="border-t">
+                <td class="px-4 py-2">{{ line.cost_center.code }} - {{ line.cost_center.name }}</td>
+                <td class="px-4 py-2">{{ line.account.code }} - {{ line.account.name }}</td>
+                <td class="px-4 py-2">{{ line.month }}</td>
+                <td class="px-4 py-2">R$ {{ line.amount|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="px-4 py-4 text-center text-slate-500">Nenhuma linha cadastrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

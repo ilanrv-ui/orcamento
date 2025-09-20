@@ -1,0 +1,43 @@
+﻿{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white shadow rounded p-6">
+    <h1 class="text-xl font-semibold mb-4">Acesso ao sistema</h1>
+    <p class="text-sm text-slate-500 mb-4">Use o usuario informado e a senha provisoria <code>orcamento123</code>. Voce sera direcionado para definir uma nova senha no primeiro acesso.</p>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="p-3 bg-red-100 border border-red-300 text-sm text-red-700 rounded">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        <div>
+            <label class="block text-sm font-medium text-slate-600" for="id_username">Usuario</label>
+            {{ form.username.errors }}
+            <input
+                id="id_username"
+                type="text"
+                name="username"
+                value="{{ form.username.value|default_if_none:'' }}"
+                class="mt-1 w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                required
+                autofocus
+            >
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-600" for="id_password">Senha</label>
+            {{ form.password.errors }}
+            <input
+                id="id_password"
+                type="password"
+                name="password"
+                class="mt-1 w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                required
+                value="orcamento123"
+            >
+            <p class="text-xs text-slate-500 mt-1">Senha provisoria padrao: <code>orcamento123</code>. Ela sera solicitada apenas no primeiro acesso.</p>
+        </div>
+        <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded hover:bg-slate-700">Entrar</button>
+    </form>
+</div>
+{% endblock %}

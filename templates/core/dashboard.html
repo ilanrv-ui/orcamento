@@ -1,0 +1,56 @@
+﻿{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-6">Painel de Controle</h1>
+<div class="grid gap-4 md:grid-cols-4 mb-8">
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Centros de custo</p>
+        <p class="text-3xl font-bold">{{ cost_center_count }}</p>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Contas contabil</p>
+        <p class="text-3xl font-bold">{{ account_count }}</p>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Registros importados</p>
+        <p class="text-3xl font-bold">{{ total_expenses }}</p>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+        <p class="text-sm text-slate-500">Arquivos recentes</p>
+        <p class="text-3xl font-bold">{{ imported_files|length }}</p>
+    </div>
+</div>
+<div class="bg-white shadow rounded">
+    <div class="p-4 border-b">
+        <h2 class="text-lg font-semibold">Ultimos uploads</h2>
+    </div>
+    <div class="p-4">
+        <table class="w-full text-sm">
+            <thead class="text-left text-slate-500">
+                <tr>
+                    <th class="pb-2">Arquivo</th>
+                    <th class="pb-2">Status</th>
+                    <th class="pb-2">Linhas</th>
+                    <th class="pb-2">Usuario</th>
+                    <th class="pb-2">Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in imported_files %}
+                <tr class="border-t">
+                    <td class="py-2">{{ file.filename }}</td>
+                    <td class="py-2">{{ file.get_status_display }}</td>
+                    <td class="py-2">{{ file.rows }}</td>
+                    <td class="py-2">{{ file.uploaded_by }}</td>
+                    <td class="py-2">{{ file.uploaded_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-4 text-center text-slate-500">Nenhum upload realizado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

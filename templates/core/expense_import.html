@@ -1,0 +1,70 @@
+﻿{% extends "base.html" %}
+{% block title %}Importar despesas{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Importar despesas (Protheus)</h1>
+<div class="bg-white shadow rounded p-6 mb-6">
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div>
+            <label class="block text-sm text-slate-600" for="id_file">Arquivo CSV ou XLSX</label>
+            {{ form.file.errors }}
+            <input type="file" name="file" id="id_file" class="mt-1">
+        </div>
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded">Carregar</button>
+    </form>
+</div>
+{% if preview %}
+<div class="bg-white shadow rounded p-6 mb-6">
+    <h2 class="text-lg font-semibold mb-2">Previa do arquivo: {{ preview.filename }}</h2>
+    <p class="text-sm text-slate-500 mb-4">Total de linhas: {{ preview.total_rows }} | Linhas validas: {{ preview.valid_rows|length }}</p>
+    {% if preview.errors %}
+    <div class="mb-4">
+        <h3 class="font-semibold text-red-600">Pendencias encontradas:</h3>
+        <ul class="list-disc list-inside text-sm text-red-600">
+            {% for err in preview.errors %}
+            <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm">
+            <thead class="text-left text-slate-500">
+                <tr>
+                    <th class="px-2 py-1">Data</th>
+                    <th class="px-2 py-1">Centro</th>
+                    <th class="px-2 py-1">Conta</th>
+                    <th class="px-2 py-1">Valor</th>
+                    <th class="px-2 py-1">Historico</th>
+                    <th class="px-2 py-1">Documento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview.valid_rows|slice:":20" %}
+                <tr class="border-t">
+                    <td class="px-2 py-1">{{ row.date }}</td>
+                    <td class="px-2 py-1">{{ row.cost_center_code }}</td>
+                    <td class="px-2 py-1">{{ row.account_code }}</td>
+                    <td class="px-2 py-1">{{ row.amount }}</td>
+                    <td class="px-2 py-1">{{ row.memo }}</td>
+                    <td class="px-2 py-1">{{ row.document_no }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-2 py-2 text-center text-slate-500">Nenhuma linha valida.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if confirm_form and preview.valid_rows %}
+    <form method="post" action="{% url 'core:expense_import_confirm' %}">
+        {% csrf_token %}
+        <input type="hidden" name="confirm_token" value="{{ confirm_form.initial.confirm_token }}">
+        <button class="bg-emerald-600 text-white px-4 py-2 rounded">Confirmar importacao</button>
+    </form>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

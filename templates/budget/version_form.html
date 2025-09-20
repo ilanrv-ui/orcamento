@@ -1,0 +1,26 @@
+﻿{% extends "base.html" %}
+{% block title %}Nova versao{% endblock %}
+{% block content %}
+<div class="max-w-xl bg-white shadow rounded p-6">
+    <h1 class="text-xl font-semibold mb-4">Nova versao de orcamento</h1>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div>
+            <label class="block text-sm text-slate-600" for="id_name">Nome</label>
+            {{ form.name.errors }}
+            {{ form.name }}
+        </div>
+        <div>
+            <label class="block text-sm text-slate-600" for="id_year">Ano</label>
+            {{ form.year.errors }}
+            {{ form.year }}
+        </div>
+        <div class="flex items-center gap-2">
+            {{ form.is_active }}
+            <label for="id_is_active">Ativo</label>
+        </div>
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded">Salvar</button>
+    </form>
+</div>
+{% endblock %}
